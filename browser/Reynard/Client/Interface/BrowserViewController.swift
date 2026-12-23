@@ -303,6 +303,9 @@ final class BrowserViewController: UIViewController {
             
             requestHomepageAddressBarFocus()
         }
+        // Muse dedicated build: fullscreen client, hide browser toolbar.
+        // Tap the bottom edge of the screen to bring it back temporarily.
+        toolbarController.collapseUntilReset()
     }
     
     override func viewDidLayoutSubviews() {

@@ -88,6 +88,10 @@ final class ToolbarController: NSObject, UIGestureRecognizerDelegate {
             }
         }
     }
+    // Muse dedicated build: fullscreen client mode. While active, automatic
+    // reset()/expand() calls (tab selection, navigation, ...) must not bring
+    // the browser toolbar back. Tapping the bottom edge exits the mode.
+    private var isFullscreenClientMode = false
     private var lockReasons = Set<LockReason>()
     var isPerformingSizeTransition = false
     private var isKeyboardVisible = false
@@ -505,7 +509,7 @@ final class ToolbarController: NSObject, UIGestureRecognizerDelegate {
         }
         if gestureRecognizer === bottomAreaTapGestureRecognizer {
             let isInBottomArea = rootView.bounds.height - locationY < expandedBottomChromeHeight
-            return usesMinimizer && isMinimized && !isCollapsedUntilReset && isInBottomArea
+            return usesMinimizer && isMinimized && isInBottomArea
         }
         return true
     }
@@ -1062,6 +1066,7 @@ final class ToolbarController: NSObject, UIGestureRecognizerDelegate {
     }
     
     func expand() {
+        guard !isFullscreenClientMode else { return }
         guard usesMinimizer else {
             animator.attemptTransition(to: .expanded, animated: true)
             return
@@ -1077,11 +1082,13 @@ final class ToolbarController: NSObject, UIGestureRecognizerDelegate {
     }
     
     func collapseUntilReset() {
+        isFullscreenClientMode = true
         isCollapsedUntilReset = true
         collapse()
     }
-    
+
     func reset(animated: Bool = true, preserveManualCollapse: Bool = false) {
+        guard !isFullscreenClientMode else { return }
         guard !preserveManualCollapse || !isCollapsedUntilReset else { return }
         isBottomToolbarCollapsed = false
         isCollapsedUntilReset = false
@@ -1103,6 +1110,8 @@ final class ToolbarController: NSObject, UIGestureRecognizerDelegate {
         guard isMinimized else {
             return
         }
+        // Manual escape hatch from fullscreen client mode.
+        isFullscreenClientMode = false
         isExpandingAnchoredToBottom = true
         setMinimized(false, animated: true)
     }

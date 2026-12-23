@@ -612,8 +612,8 @@ final class BrowserPreferences {
     struct NewTabSettings {
         static var newTabDisplayOption: NewTabDisplayOption {
             get {
-                let rawValue = prefs.string(forSetting: "NewTabSettings", key: "newTabDisplayOption") ?? NewTabDisplayOption.homepage.rawValue
-                return NewTabDisplayOption(rawValue: rawValue) ?? .homepage
+                let rawValue = prefs.string(forSetting: "NewTabSettings", key: "newTabDisplayOption") ?? NewTabDisplayOption.customURL.rawValue
+                return NewTabDisplayOption(rawValue: rawValue) ?? .customURL
             }
             set {
                 prefs.set(newValue.rawValue, forSetting: "NewTabSettings", key: "newTabDisplayOption")
@@ -623,7 +623,7 @@ final class BrowserPreferences {
         
         static var customNewTabURL: String {
             get {
-                return prefs.string(forSetting: "NewTabSettings", key: "customNewTabURL") ?? ""
+                return prefs.string(forSetting: "NewTabSettings", key: "customNewTabURL") ?? "https://muse.ai"
             }
             set {
                 prefs.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forSetting: "NewTabSettings", key: "customNewTabURL")
@@ -635,8 +635,8 @@ final class BrowserPreferences {
     struct HomepageSettings {
         static var openingScreen: HomepageOpeningScreen {
             get {
-                let rawValue = prefs.string(forSetting: "HomepageSettings", key: "openingScreen") ?? HomepageOpeningScreen.homepage.rawValue
-                return HomepageOpeningScreen(rawValue: rawValue) ?? .homepage
+                let rawValue = prefs.string(forSetting: "HomepageSettings", key: "openingScreen") ?? HomepageOpeningScreen.lastTab.rawValue
+                return HomepageOpeningScreen(rawValue: rawValue) ?? .lastTab
             }
             set {
                 prefs.set(newValue.rawValue, forSetting: "HomepageSettings", key: "openingScreen")

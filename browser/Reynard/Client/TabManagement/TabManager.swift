@@ -363,36 +363,24 @@ final class TabManager: NSObject {
             return
         }
         
-        let didRestoreTabs = restoreTabsIfNeeded(windowID: startup.windowID)
-        
-        switch Prefs.HomepageSettings.openingScreen {
-        case .lastTab:
-            if !didRestoreTabs {
-                createTab(selecting: true, mode: .regular)
+        _ = restoreTabsIfNeeded(windowID: startup.windowID)
+
+        // Muse dedicated build: always land on muse.ai at launch,
+        // reusing the existing Muse tab when one was restored.
+        if let museTab = regularTabs.first(where: { ($0.displayedURL ?? "").contains("muse.ai") }) {
+            if selectedTab?.id != museTab.id {
+                selectTab(museTab)
             }
-            
-        case .homepage:
-            if didRestoreTabs,
-               let lastTab = regularTabs.last,
-               lastTab.displayedURL == nil {
-                lastTab.state.showsStartupHomepage = true
-                
-                if selectedTab?.id != lastTab.id {
-                    selectTab(lastTab)
-                }
-                return
-            }
-            
-            if didRestoreTabs,
-               let selectedTab,
-               selectedTab.displayedURL == nil {
-                selectedTab.state.showsStartupHomepage = true
-                return
-            }
-            
-            let tab = createTab(selecting: true, mode: .regular)
-            tab.state.showsStartupHomepage = true
+            return
         }
+
+        let tab: Tab
+        if let selectedTab, selectedTab.isBlank, !selectedTab.isPrivate {
+            tab = selectedTab
+        } else {
+            tab = createTab(selecting: true, mode: .regular)
+        }
+        browse(to: "https://muse.ai", in: tab)
     }
     
     private func restoreTabsIfNeeded(windowID: UUID) -> Bool {
