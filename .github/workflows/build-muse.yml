@@ -1,0 +1,53 @@
+name: Build Muse for iOS 16 (TrollStore)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - muse-ios16
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-muse-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  gecko-standard-1:
+    name: Build Gecko (1/3)
+    uses: ./.github/workflows/build-gecko.yml
+    with:
+      checkout_ref: ${{ github.sha }}
+      variant: standard
+
+  gecko-standard-2:
+    name: Build Gecko (2/3)
+    needs: gecko-standard-1
+    if: ${{ needs.gecko-standard-1.outputs.checkpoint != '' }}
+    uses: ./.github/workflows/build-gecko.yml
+    with:
+      checkout_ref: ${{ github.sha }}
+      variant: standard
+      checkpoint: ${{ needs.gecko-standard-1.outputs.checkpoint }}
+
+  gecko-standard-3:
+    name: Build Gecko (3/3)
+    needs: gecko-standard-2
+    if: ${{ needs.gecko-standard-2.outputs.checkpoint != '' }}
+    uses: ./.github/workflows/build-gecko.yml
+    with:
+      checkout_ref: ${{ github.sha }}
+      variant: standard
+      checkpoint: ${{ needs.gecko-standard-2.outputs.checkpoint }}
+      final: true
+
+  app-standard:
+    name: Package Muse TrollStore tipa
+    needs: [gecko-standard-1, gecko-standard-2, gecko-standard-3]
+    if: ${{ !cancelled() && !failure() }}
+    uses: ./.github/workflows/build-app.yml
+    with:
+      checkout_ref: ${{ github.sha }}
+      nightly: false
+      variant: standard
