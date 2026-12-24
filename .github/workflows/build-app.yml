@@ -19,7 +19,7 @@ permissions:
 jobs:
   app:
     name: Archive and package Reynard
-    runs-on: macos-26
+    runs-on: macos-26-intel
     defaults:
       run:
         shell: bash
