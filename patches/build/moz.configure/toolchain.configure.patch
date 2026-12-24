@@ -2,6 +2,24 @@ diff --git a/build/moz.configure/toolchain.configure b/build/moz.configure/toolc
 index 49f12437463c..568b95a3e62a 100644
 --- a/build/moz.configure/toolchain.configure
 +++ b/build/moz.configure/toolchain.configure
+@@ -300,7 +300,7 @@ with only_when(host_is_osx | target_is_osx):
+     )
+ 
+     def mac_sdk_min_version():
+-        return "27.2"
++        return "26.5"
+ 
+     @depends(
+         "--with-macos-sdk",
+@@ -380,7 +380,7 @@ with only_when(target_is_ios):
+         return target.cpu == "x86_64" or target.raw_os == "ios-sim"
+ 
+     def ios_sdk_min_version():
+-        return "27.2"
++        return "26.5"
+ 
+     @depends(target_is_ios_simulator)
+     def ios_sdk_name(target_is_ios_simulator):
 @@ -443,6 +443,17 @@ with only_when(target_is_ios):
  
      set_config("IPHONEOS_SDK_DIR", ios_sdk)

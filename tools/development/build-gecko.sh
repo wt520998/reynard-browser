@@ -40,7 +40,7 @@ fi
 	echo "ac_add_options --enable-lto"
 	echo "ac_add_options --disable-debug"
 	echo "ac_add_options --disable-tests"
-	echo "ac_add_options --enable-bootstrap"
+	echo "ac_add_options --disable-bootstrap"
 	echo "ac_add_options --with-ccache=$SCCACHE_BIN"
 
 	echo "mk_add_options 'export RUSTC_WRAPPER=$SCCACHE_BIN'"
